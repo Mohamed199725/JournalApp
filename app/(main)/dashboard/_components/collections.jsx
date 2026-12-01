@@ -3,11 +3,13 @@
 import React, { useState, useEffect } from "react";
 import { createCollection } from "@/actions/collection";
 import { toast } from "sonner";
+import { useRouter } from "next/navigation";
 import CollectionPreview from "./collection-preview";
 import CollectionForm from "@/components/collection-form";
 import useFetch from "@/hooks/use-fetch";
 
-const Collections = ({ collections = [], entriesByCollection }) => {
+const Collections = ({ collections = [], entriesByCollection = {} }) => {
+  const router = useRouter();
   const [isCollectionDialogOpen, setIsCollectionDialogOpen] = useState(false);
 
   const {
@@ -17,20 +19,18 @@ const Collections = ({ collections = [], entriesByCollection }) => {
   } = useFetch(createCollection);
 
   useEffect(() => {
-    if (createdCollection) {
+    if (createdCollection && !createCollectionLoading) {
       setIsCollectionDialogOpen(false);
-      fetchCollections(); // Refresh collections list
+      router.refresh();
       toast.success(`Collection ${createdCollection.name} created!`);
     }
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [createdCollection, createCollectionLoading]);
+  }, [createdCollection, createCollectionLoading, router]);
 
   const handleCreateCollection = async (data) => {
     createCollectionFn(data);
   };
-
-  if (collections.length === 0) return <></>;
 
   return (
     <section id="collections" className="space-y-6">
